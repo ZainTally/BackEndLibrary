@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rules\Can;
+
+class BookResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public static $wrap = 'book'; // the default is "data" but "book" is more suitable
+    public function toArray(Request $request): array
+    {
+       return 
+            [
+                    'id'=>$this->id,   
+                    'name'=>$this->name,
+                    'description'=>$this->description,
+                    'author'=>$this->author,
+                    'copies' => $this->copies,
+                    'price'=>$this->price,
+                    'image_path'=>$this->image_path,
+                    'category'=>DB::table('categories')->where('id','=',$this->category_id)->value('name') ,
+            ];
+    }
+}
