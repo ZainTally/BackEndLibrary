@@ -16,8 +16,6 @@ class BookController extends Controller
      */
     public function index(Request $request)
     {
-
-        
         $books = Book::all();
 
         return response()->json(
