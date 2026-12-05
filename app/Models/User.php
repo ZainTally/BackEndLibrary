@@ -24,7 +24,7 @@ class User extends Authenticatable
      * @return array<string, string>
      */
 
-    protected $attributes = ['is_admin' => 0];
+    protected $attributes = ['is_admin' => false];
 
     protected $fillable = [
         'name' , 'phone' , 'password' , 'is_admin'

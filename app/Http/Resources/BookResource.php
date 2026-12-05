@@ -27,6 +27,7 @@ class BookResource extends JsonResource
                     'price'=>$this->price,
                     'image_path'=>$this->image_path,
                     'category'=>DB::table('categories')->where('id','=',$this->category_id)->value('name') ,
+                    'is_avaliable' => ($this->copies === 0 ? false : true),
             ];
     }
 }

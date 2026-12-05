@@ -14,5 +14,7 @@ Route::post('logout' , [AuthController::class , 'logout'])->middleware('auth:san
 
 Route::get('books' , [BookController::class , 'index'])->middleware('auth:sanctum');
 Route::post('books',[BookController::class, 'store'])->middleware('auth:sanctum');
+Route::get('books/search',[BookController::class, 'searchBooks'])->middleware('auth:sanctum');
 Route::get('books/{book}',[BookController::class, 'show'])->middleware('auth:sanctum');
+
 

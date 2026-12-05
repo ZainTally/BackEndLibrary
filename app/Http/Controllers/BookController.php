@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\BookResource;
 use App\Models\Book;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -13,24 +14,38 @@ class BookController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $books = Book::all()->map(function (Book $book) {
-          return new BookResource($book);
-        });
+
+        
+        $books = Book::all();
 
         return response()->json(
-          $books
+          BookResource::collection($books)
         );
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create(Request $request)
+    // for finding books by name or category
+    public function searchBooks(Request $request)
     {
-        
+        $name = $request->name;
+        $category = $request->category;
+
+        //this is for classify books only if requested
+        //the whereHas asks for relation with category wich is exists in book model and apply this
+        //give me all books that has category = 'bla'
+        $books = Book::when($category , function($query , $category)
+        {
+            $query->whereHas('category' , fn($q) => $q->where('name' , $category));
+        })->when($name , fn($query , $name) => $query->where('name' , 'LIKE' , "%{$name}%"))->get();
+
+        //$books = Book::where('name' , 'LIKE' , "{$name}%")->get();
+        return response()->json(
+            BookResource::collection($books)
+        );
+
     }
+
     /**
      * Store a newly created resource in storage.
      */
@@ -61,7 +76,7 @@ class BookController extends Controller
      */
     public function show(int $id) //here i can use "Book $book" instead
     {                        // but i ignor it to return my own message below
-          $book=Book::find($id);
+        $book=Book::find($id);
         if(!$book){
             return response()->json([
                 'message'=>"sorry .. this book not found"
@@ -70,13 +85,7 @@ class BookController extends Controller
         return new BookResource($book);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Book $book)
-    {
-        //
-    }
+    
 
     /**
      * Update the specified resource in storage.
