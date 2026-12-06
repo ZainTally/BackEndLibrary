@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\OrderController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -17,4 +18,4 @@ Route::post('books',[BookController::class, 'store'])->middleware('auth:sanctum'
 Route::get('books/search',[BookController::class, 'searchBooks'])->middleware('auth:sanctum');
 Route::get('books/{book}',[BookController::class, 'show'])->middleware('auth:sanctum');
 
-
+Route::post('books/order',[OrderController::class, 'store'])->middleware('auth:sanctum');
