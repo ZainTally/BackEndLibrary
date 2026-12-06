@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\OrderStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -19,7 +20,11 @@ class Order extends Model
     protected $attributes = [
         'is_paid' => false,
         'image_path' => null,
-        //need to modify the status in enums
+        'order_status' => OrderStatus::PENDING,
+    ];
+
+    protected $casts = [
+        'order_status' => OrderStatus::class
     ];
 
 
@@ -32,7 +37,7 @@ class Order extends Model
         //هي مشان الجدول الوسيط يا ادمي
     public function books() : BelongsToMany
     {
-        return $this->belongsToMany(Book::class , 'order_items')->withPivot('price');
+        return $this->belongsToMany(Book::class , 'order_items')->withPivot('price' , 'return_date');
     }
     
 }

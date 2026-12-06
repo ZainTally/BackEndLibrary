@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CreateOrder;
 use App\Http\Requests\OrderRequest;
+use App\Http\Resources\OrderResource;
 use App\Models\Book;
 use App\Models\Order;
 use Illuminate\Http\Request;
@@ -13,48 +15,31 @@ class OrderController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        
+        if($request->user()->is_admin)
+            return response()->json([OrderResource::collection(Order::with('books')->get())]);
+        return response()->json([OrderResource::collection($request->user()->orders()->with('books')->get())]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+    
 
     /**
      * Store a newly created resource in storage.
      */
     public function store(OrderRequest $request)
     {
-       $items = $request->validated(); // check the rules in OrderRequest
-        $IDs= $request->input('items.*.book_id'); // get all IDs from request
-
-        $user = Auth::user();
-        if($book = Book::whereIn('id',$IDs)->where('copies','=',0)->first())// if we find one book from items that does not enough
-        { 
+         if(!CreateOrder::handle($request->safe()))
+            {
                 return response()->json([
                     "success"=>false,
-                    "message"=>"the copies of book is not enough"
-                ]) ;
-
-        }
-        // we are ready for the transaction
-        $books = Book::whereIn('id',$IDs)->get();
-       
-         $totalPrice = 0.0;
-        foreach($books as $book ){
-            $totalPrice += $book['price'];
-        }
-        Order::create([
-            "user_id" => $user->id,
-            "order_status" => "pending"
-        ]);
-  
+                    "message"=>"no enough copies of the required books"
+                ] , 422) ;
+            }
+                return response()->json([
+                    "success"=>true,
+                    "message"=>"the order has been sent"
+                ] , 200) ;
         
         }
 
@@ -68,13 +53,7 @@ class OrderController extends Controller
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Order $order)
-    {
-        //
-    }
+    
 
     /**
      * Update the specified resource in storage.

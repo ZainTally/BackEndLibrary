@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Override;
 
 class OrderRequest extends FormRequest
 {
@@ -25,7 +26,16 @@ class OrderRequest extends FormRequest
         return [
             'items'=>['required','array','min:1'],
             'items.*.book_id'=>['required','integer','exists:books,id'],
-             'items.*.return_date'=>['required','date'],
+             'items.*.return_date'=>['required','date' , 'after_or_equal:today'],
+        ];
+    }
+
+    #[Override]
+    public function messages()
+    {
+        return [
+            'items.*.book_id' => 'the book id (:input) is not exists in the library',
+            'items.*.return_date' => 'the return date is invalid'
         ];
     }
 }
