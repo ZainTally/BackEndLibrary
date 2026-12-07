@@ -14,6 +14,7 @@ class Order extends Model
     'image_path',
     'is_paid',
     'order_status',
+    'totalPrice',
     ];
     const UPDATED_AT =null;
     public $timestamps = false;
@@ -37,7 +38,7 @@ class Order extends Model
         //هي مشان الجدول الوسيط يا ادمي
     public function books() : BelongsToMany
     {
-        return $this->belongsToMany(Book::class , 'order_items')->withPivot('price' , 'return_date');
+        return $this->belongsToMany(Book::class , 'order_items')->withPivot('return_date');
     }
     
 }

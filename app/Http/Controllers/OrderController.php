@@ -7,8 +7,12 @@ use App\Http\Requests\OrderRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Book;
 use App\Models\Order;
+use App\Models\User;
+use App\OrderStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class OrderController extends Controller
 {
@@ -17,51 +21,127 @@ class OrderController extends Controller
      */
     public function index(Request $request)
     {
-        if($request->user()->is_admin)
+        if ($request->user()->is_admin)
             return response()->json([OrderResource::collection(Order::with('books')->get())]);
         return response()->json([OrderResource::collection($request->user()->orders()->with('books')->get())]);
     }
 
-    
+
 
     /**
      * Store a newly created resource in storage.
      */
     public function store(OrderRequest $request)
     {
-         if(!CreateOrder::handle($request->safe()))
-            {
-                return response()->json([
-                    "success"=>false,
-                    "message"=>"no enough copies of the required books"
-                ] , 422) ;
-            }
-                return response()->json([
-                    "success"=>true,
-                    "message"=>"the order has been sent"
-                ] , 200) ;
-        
+        if (!CreateOrder::handle($request->safe())) {
+            return response()->json([
+                "success" => false,
+                "message" => "no enough copies of the required books"
+            ], 422);
         }
-
-
-  
-        /**
-     * Display the specified resource.
-     */
-    public function show(Order $order)
-    {
-        //
+        return response()->json([
+            "success" => true,
+            "message" => "the order has been sent ... go to the paymentPage "
+        ], 200);
     }
 
-    
+
 
     /**
-     * Update the specified resource in storage.
+     * Display the specified resource.
      */
-    public function update(Request $request, Order $order)
+
+
+    public function show(Request $request, int $order_id)
     {
-        //
+        $order = Order::find($order_id);
+
+        if (!$order) { // does not exist 
+            return response()->json([
+                "message" => "this order does not exist ",
+            ], 404);
+        }
+
+        if ($request->user()->is_admin) //OrderResource::collection(Order::with('books')->get())
+            return response()->json([
+                "order" => OrderResource::make($order),
+            ]); //OrderResource::collection($request->user()->orders()->with('books')->get())
+
+        Gate::authorize('view', $order);
+
+        return response()->json(["order" => OrderResource::make($order)]);
     }
+
+
+
+
+    public function payment(Request $request, Order $order)
+    {
+        // outhorize 
+        Gate::authorize('view', $order);
+
+        //validation the image
+        $request->validate([
+            'image' => ['required', 'image', 'max:3072', 'mimes:jpg,png,jpeg']
+        ]);
+
+        // the image is valid
+        $image = $request->file('image');
+
+        // save image in the storage
+
+        $fileName = 'order_' . $order->id . '.' . $image->extension(); // extention to include the prefix (.png | .pneg)
+
+        $path = $image->storeAs('payments', $fileName, 'public'); // the relative path like -> payments/order_1_5838736.png
+
+        // save the path in DB
+
+        $order->update([
+            'image_path' => $path,
+            'is_paid' => true,
+
+        ]);
+        // we will proccess the fail state later
+        // if the pay was not true and the admin reject the pay
+        // maybe we allow to rePay
+        return response()->json([
+            "message" => "order is paid successfuly ... wait for check and deliver",
+        ], 200);
+    }
+
+    /**
+     * update the specified resource from storage.
+     */
+    public function deliver(Request $request, Order $order)
+    {
+        Gate::authorize('deliver', $order); // just for admin
+
+        // transaction 
+
+        DB::transaction(function () use ($order) // if any thing breaks in the second query the first one is deleted automatically
+        {
+            // remove a copy from each ordered book in $order
+            
+
+
+
+            $order->update([
+                'order_status' => OrderStatus::DELIVERED,
+            ]);
+        });
+
+
+
+
+
+
+        // success deliver
+        return response()->json([
+            "message" => "delivered successfuly"
+        ], 200);
+    }
+
+    public function update(Request $request, Order $order) {}
 
     /**
      * Remove the specified resource from storage.

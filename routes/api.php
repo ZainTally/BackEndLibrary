@@ -20,3 +20,10 @@ Route::get('books/{book}',[BookController::class, 'show'])->middleware('auth:san
 
 Route::post('orders',[OrderController::class, 'store'])->middleware('auth:sanctum');
 Route::get('orders',[OrderController::class, 'index'])->middleware('auth:sanctum');
+
+Route::get('orders/{order}',[OrderController::class, 'show'])->middleware('auth:sanctum');
+
+Route::post('orders/{order}/payment',[OrderController::class, 'payment'])->middleware('auth:sanctum');
+
+Route::post('orders/{order}/deliver',[OrderController::class, 'deliver'])->middleware('auth:sanctum');
+
