@@ -23,6 +23,11 @@ class OrderPolicy
         return $user->is_admin;
     }
     
+     public function reject(User $user): bool
+    {
+        return $user->is_admin;
+    }
+    
     /**
      * Determine whether the user can update the model.
      */

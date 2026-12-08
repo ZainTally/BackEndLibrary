@@ -28,14 +28,21 @@ class CreateOrder
                 $totalPrice+=$book->price;
             }
 
-        DB::transaction(function() use ($user , $attributes,$totalPrice) // if any thing breaks in the second query the first one is deleted automatically
+        DB::transaction(function() use ($user , $attributes,$totalPrice,$books) // if any thing breaks in the second query the first one is deleted automatically
         {
             $order = Order::create([
             "user_id" => $user->id,
             "order_status" => OrderStatus::PENDING,
             'totalPrice'=>$totalPrice,
             ]);
+
             self::createItems($attributes , $order);
+
+             foreach($books as $book){  // decrease the quantity of each book 
+               $book->update([
+                'copies'=>$book->copies-1,
+               ]);
+            }
         });
         return true;
     }
@@ -50,7 +57,7 @@ class CreateOrder
                 //because attach table understand this 
                 $data[$item['book_id']] = [
                     'return_date' => Carbon::parse($item['return_date'])->format('20y-m-d'),
-                    'price' => Book::find($item['book_id'])->price,
+                //    'price' => Book::find($item['book_id'])->price,
                 ];
             }
 

@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class OrderController extends Controller
 {
@@ -74,11 +75,16 @@ class OrderController extends Controller
 
 
 
-
-    public function payment(Request $request, Order $order)
+    public function payment(Request $request, int $order_id)
     {
-        // outhorize 
-        Gate::authorize('view', $order);
+        $order = Order::with(['user','books'])->findOrFail($order_id);
+        if(!$order){
+            return response()->json([
+                "message"=>"no matched order exists",
+            ],404);
+        }
+        // authorize 
+        Gate::authorize('view',$order);
 
         //validation the image
         $request->validate([
@@ -94,13 +100,15 @@ class OrderController extends Controller
 
         $path = $image->storeAs('payments', $fileName, 'public'); // the relative path like -> payments/order_1_5838736.png
 
-        // save the path in DB
 
+        // save the path in DB
+         DB::transaction(function () use ($order,$path) // if any thing breaks in the second query the first one is deleted automatically
+        {
         $order->update([
             'image_path' => $path,
             'is_paid' => true,
-
         ]);
+        });
         // we will proccess the fail state later
         // if the pay was not true and the admin reject the pay
         // maybe we allow to rePay
@@ -120,25 +128,41 @@ class OrderController extends Controller
 
         DB::transaction(function () use ($order) // if any thing breaks in the second query the first one is deleted automatically
         {
-            // remove a copy from each ordered book in $order
-            
-
-
-
             $order->update([
                 'order_status' => OrderStatus::DELIVERED,
             ]);
         });
 
-
-
-
-
-
         // success deliver
         return response()->json([
             "message" => "delivered successfuly"
         ], 200);
+    }
+
+    public function reject(Request $request, Order $order)
+    {
+            Gate::authorize('reject', $order);
+
+           
+
+            if($order->image_path && Storage::disk('public')->exists($order->image_path)){
+                Storage::disk('public')->delete($order->image_path);
+            }
+            else{
+                return response()->json([
+                    "message" => "this payment's not paid yet"
+                ],404);
+            }
+            $order->update([
+                'image_path'=>null,
+                'is_paid'=>false
+            ]);
+
+            return response()->json([
+                "message"=>"the admin rejected this payment successfuly ",
+            
+            ],200);
+
     }
 
     public function update(Request $request, Order $order) {}
