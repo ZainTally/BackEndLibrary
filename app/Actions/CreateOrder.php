@@ -34,10 +34,11 @@ class CreateOrder
             "user_id" => $user->id,
             "order_status" => OrderStatus::PENDING,
             'totalPrice'=>$totalPrice,
+            'expires_at'=>now()->addMinutes(2),
             ]);
 
             self::createItems($attributes , $order);
-
+ 
              foreach($books as $book){  // decrease the quantity of each book 
                $book->update([
                 'copies'=>$book->copies-1,

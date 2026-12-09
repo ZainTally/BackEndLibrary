@@ -25,7 +25,7 @@ class BookRequest extends FormRequest
         return [
              'name'=>['required','min:2','max:255'],
         'description'=>['required','min:2'],
-        'outhor'=>['required','min:2','max:20'],
+        'author'=>['required','min:2','max:20'],
         'copies'=>['required','min:1'],
         'price'=>['required','min:1'],
        // 'imag_path'=>['required'], // we can provide a default imag

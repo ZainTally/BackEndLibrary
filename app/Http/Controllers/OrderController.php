@@ -107,6 +107,7 @@ class OrderController extends Controller
         $order->update([
             'image_path' => $path,
             'is_paid' => true,
+            'expires_at'=>null,
         ]);
         });
         // we will proccess the fail state later
@@ -124,12 +125,13 @@ class OrderController extends Controller
     {
         Gate::authorize('deliver', $order); // just for admin
 
-        // transaction 
+        // transaction
 
         DB::transaction(function () use ($order) // if any thing breaks in the second query the first one is deleted automatically
         {
             $order->update([
                 'order_status' => OrderStatus::DELIVERED,
+                'expires_at'=>null,
             ]);
         });
 
@@ -142,10 +144,16 @@ class OrderController extends Controller
     public function reject(Request $request, Order $order)
     {
             Gate::authorize('reject', $order);
+            // admin can reject only the pinding & paid orders
 
-           
+            if( $order->order_status != OrderStatus::PENDING ){
+                return response()->json([
+                    'message'=>"no matched pending order"
+                ],404);
+            }
 
-            if($order->image_path && Storage::disk('public')->exists($order->image_path)){
+
+            if($order->image_path && Storage::disk('public')->exists($order->image_path)){ //to make sure the image exists
                 Storage::disk('public')->delete($order->image_path);
             }
             else{
@@ -155,12 +163,13 @@ class OrderController extends Controller
             }
             $order->update([
                 'image_path'=>null,
-                'is_paid'=>false
+                'is_paid'=>false,
+                'expires_at'=>now()->addMinutes(2),
+            //   'order_status'=>OrderStatus::PENDING,
             ]);
 
             return response()->json([
                 "message"=>"the admin rejected this payment successfuly ",
-            
             ],200);
 
     }

@@ -15,6 +15,7 @@ class Order extends Model
     'is_paid',
     'order_status',
     'totalPrice',
+    'expires_at',
     ];
     const UPDATED_AT =null;
     public $timestamps = false;
