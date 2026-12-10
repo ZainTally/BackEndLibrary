@@ -18,8 +18,6 @@ class OrderResource extends JsonResource
     public function toArray(Request $request): array
     {
 
-        
-
         return
             [
                 'id' => $this->id,
@@ -37,11 +35,10 @@ class OrderResource extends JsonResource
                             'author' => $book->author,
                             'copies' => $book->copies,
                             'return_date' => $book->pivot->return_date,
-                            'price' => $book->price,
+                            'price' => $book->pivot->price,
                         ]
                     );
                 })
-
 
             ];
     }

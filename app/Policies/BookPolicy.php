@@ -38,7 +38,7 @@ class BookPolicy
      */
     public function update(User $user, Book $book): bool
     {
-        return false;
+        return  Auth::user()->is_admin;
     }
 
     /**

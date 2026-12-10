@@ -39,7 +39,7 @@ class Order extends Model
         //هي مشان الجدول الوسيط يا ادمي
     public function books() : BelongsToMany
     {
-        return $this->belongsToMany(Book::class , 'order_items')->withPivot('return_date');
+        return $this->belongsToMany(Book::class , 'order_items')->withPivot(['return_date','price']);
     }
     
 }

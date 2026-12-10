@@ -14,7 +14,6 @@ class CreateBook
         $data['category_id'] = DB::table('categories')->where("name","=",request('category'))->value('id');
 
         if(isset($attributes['image']))
-
             {
                 $data['image_path'] = $attributes['image']->store('books' , 'public');
             }

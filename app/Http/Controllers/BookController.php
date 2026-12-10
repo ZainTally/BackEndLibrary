@@ -109,16 +109,25 @@ class BookController extends Controller
         ] , 200);
     }
 
-
-
-
-
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Book $book)
+    public function update(BookRequest $request, Book $book)
     {
-        //
+         Gate::authorize('update',$book);
+         $validated =collect( $request->safe()->all())->toArray();
+          $validated['category_id'] = DB::table('categories')->where("name","=",request('category'))->value('id');
+
+          if(isset($request['image']))
+            {
+                $validated['image_path'] = $request['image']->store('books' , 'public');
+            }
+            $book->update($validated);
+
+            return response()->json([
+             'book'=>  new BookResource($book)
+          ]  );
+
     }
 
     /**

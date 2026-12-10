@@ -24,7 +24,19 @@ class OrderController extends Controller
         return response()->json([OrderResource::collection($request->user()->orders()->with('books')->get())]);
     }
 
+   public function showPayment(Order $order)
+     {
+        Gate::authorize('showPaymentImage' , $order);
 
+        if(!isset($order->image_path))
+            {
+                return response()->json([
+                    'message' => 'image payment is not set',
+                ]);
+            }
+        return Storage::disk('local')->response($order->image_path);
+
+     }
 
     /**
      * Store a newly created resource in storage.
@@ -70,23 +82,7 @@ class OrderController extends Controller
         return response()->json(["order" => OrderResource::make($order)]);
     }
 
-    public function showPayment(Order $order)
-    {
-        Gate::authorize('showPaymentImage' , $order);
-
-        if(!isset($order->image_path))
-            {
-                return response()->json([
-                    'message' => 'image payment is not set',
-                ]);
-            }
-        return Storage::disk('local')->response($order->image_path);
-
-
-
-
-
-    }
+ 
 
 
     public function payment(Request $request, int $order_id)
@@ -180,4 +176,6 @@ class OrderController extends Controller
     {
         //
     }
+
+    
 }

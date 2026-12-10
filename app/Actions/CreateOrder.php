@@ -54,11 +54,11 @@ class CreateOrder
         $data = [];
         foreach($attributes->collect('items') as $item)
             {
-                //here in mapping each book id with its info to save it in the bridge table
+                //here in mapping each book id with its info to save it in the bridge table 
                 //because attach table understand this 
                 $data[$item['book_id']] = [
                     'return_date' => Carbon::parse($item['return_date'])->format('20y-m-d'),
-                //    'price' => Book::find($item['book_id'])->price,
+                    'price' => Book::find($item['book_id'])->price,
                 ];
             }
 

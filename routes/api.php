@@ -15,6 +15,7 @@ Route::get('books' , [BookController::class , 'index'])->middleware('auth:sanctu
 Route::post('books',[BookController::class, 'store'])->middleware('auth:sanctum');
 Route::get('books/search',[BookController::class, 'searchBooks'])->middleware('auth:sanctum');
 Route::get('books/{book}',[BookController::class, 'show'])->middleware('auth:sanctum');
+Route::put('books/{book}/edit',[BookController::class, 'update'])->middleware('auth:sanctum');
 
 Route::post('orders',[OrderController::class, 'store'])->middleware('auth:sanctum');
 Route::get('orders',[OrderController::class, 'index'])->middleware('auth:sanctum');
