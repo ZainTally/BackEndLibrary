@@ -68,6 +68,22 @@ class CreateOrder
     }
 
 
+    public static function savePaymentImage($image ,Order $order)
+    {
+        $image_path = $image->store('payments' , 'local');
+        // save the path in DB
+         DB::transaction(function () use ($order,$image_path) // if any thing breaks in the second query the first one is deleted automatically
+        {
+        $order->update([
+            'image_path' => $image_path,
+            'is_paid' => true,
+            'expires_at'=>null,
+        ]);
+        });
+        
+    }
+
+
     
 
 }

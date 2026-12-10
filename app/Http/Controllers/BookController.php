@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CreateBook;
+use App\Http\Requests\BookRequest;
 use App\Http\Resources\BookResource;
 use App\Models\Book;
 use App\Models\Category;
@@ -48,20 +50,23 @@ class BookController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(BookRequest $request)
     {
+        
         Gate::authorize('create',Book::class);
+        //safe fun returns an array that can be used in collect fun
 
-     $newBook =  Book::create([
-            'name'=>request('name'),
-        'description'=>request('description'),
-        'author'=>request('author'),
-        'copies'=>request('copies'),
-        'price'=>request('price'),
-        'image_path'=>request('imag_path'),
-        'category_id'=>DB::table('categories')->where("name","=",request('category'))->value('id'),
-        ]);
 
+        $newBook = CreateBook::handle($request->safe()->all());
+        if(!$newBook)
+            {
+                return response()->json([
+                "message"=>"error happened while adding the book",
+                "status" => false,
+                ],
+                422
+                );
+            }
         return response()->json([
             "message"=>"the book added successfuly",
           "book" =>  new BookResource($newBook),
@@ -78,7 +83,7 @@ class BookController extends Controller
         $book=Book::find($id);
         if(!$book){
             return response()->json([
-                'message'=>"sorry .. this book not found"
+                'message'=>"sorry .. this book is not found"
             ],404);
         }
         return new BookResource($book);

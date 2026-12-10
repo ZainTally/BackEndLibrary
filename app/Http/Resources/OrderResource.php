@@ -18,18 +18,13 @@ class OrderResource extends JsonResource
     public function toArray(Request $request): array
     {
 
-        if ($this->is_paid) {
-             $path =  asset('storage/'.$this->image_path);
-        } else {
-            $path = null;
-        }
+        
 
         return
             [
                 'id' => $this->id,
                 'user' => User::where('id', '=', $this->user_id)->value('name'),
                 'is_paid' => $this->is_paid,
-                'image_path' => $path,
                 'totalPrice'=>$this->totalPrice,
                 'order_status' => $this->order_status,
                 'ordered_at' => $this->ordered_at,

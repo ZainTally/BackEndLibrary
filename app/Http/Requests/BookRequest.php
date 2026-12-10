@@ -12,7 +12,7 @@ class BookRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -30,7 +30,8 @@ class BookRequest extends FormRequest
         'price'=>['required','min:1'],
        // 'imag_path'=>['required'], // we can provide a default imag
        // if the admin did not provide one
-        'category_id'=>['required'],
+        'category'=>['required' , 'exists:categories,name'],
+        'image' => ['image' , 'nullable' , 'max:5120']
         ];
     }
 }

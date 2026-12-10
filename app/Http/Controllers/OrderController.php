@@ -5,12 +5,9 @@ namespace App\Http\Controllers;
 use App\Actions\CreateOrder;
 use App\Http\Requests\OrderRequest;
 use App\Http\Resources\OrderResource;
-use App\Models\Book;
 use App\Models\Order;
-use App\Models\User;
 use App\OrderStatus;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -73,6 +70,23 @@ class OrderController extends Controller
         return response()->json(["order" => OrderResource::make($order)]);
     }
 
+    public function showPayment(Order $order)
+    {
+        Gate::authorize('showPaymentImage' , $order);
+
+        if(!isset($order->image_path))
+            {
+                return response()->json([
+                    'message' => 'image payment is not set',
+                ]);
+            }
+        return Storage::disk('local')->response($order->image_path);
+
+
+
+
+
+    }
 
 
     public function payment(Request $request, int $order_id)
@@ -83,36 +97,19 @@ class OrderController extends Controller
                 "message"=>"no matched order exists",
             ],404);
         }
-        // authorize 
         Gate::authorize('view',$order);
-
+        
         //validation the image
         $request->validate([
             'image' => ['required', 'image', 'max:3072', 'mimes:jpg,png,jpeg']
         ]);
 
-        // the image is valid
-        $image = $request->file('image');
+        CreateOrder::savePaymentImage($request->image , $order);
 
-        // save image in the storage
-
-        $fileName = 'order_' . $order->id . '.' . $image->extension(); // extention to include the prefix (.png | .pneg)
-
-        $path = $image->storeAs('payments', $fileName, 'public'); // the relative path like -> payments/order_1_5838736.png
-
-
-        // save the path in DB
-         DB::transaction(function () use ($order,$path) // if any thing breaks in the second query the first one is deleted automatically
-        {
-        $order->update([
-            'image_path' => $path,
-            'is_paid' => true,
-            'expires_at'=>null,
-        ]);
-        });
         // we will proccess the fail state later
         // if the pay was not true and the admin reject the pay
         // maybe we allow to rePay
+
         return response()->json([
             "message" => "order is paid successfuly ... wait for check and deliver",
         ], 200);

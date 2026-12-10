@@ -6,9 +6,7 @@ use App\Http\Controllers\OrderController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Route::get('/user', function (Request $request) {
-//     return $request->user();
-// })->middleware('auth:sanctum');
+
 Route::post('register' , [AuthController::class , 'register']);
 Route::post('login' , [AuthController::class , 'login']);
 Route::post('logout' , [AuthController::class , 'logout'])->middleware('auth:sanctum');
@@ -24,7 +22,7 @@ Route::get('orders',[OrderController::class, 'index'])->middleware('auth:sanctum
 Route::get('orders/{order}',[OrderController::class, 'show'])->middleware('auth:sanctum');
 
 Route::post('orders/{order}/payment',[OrderController::class, 'payment'])->middleware('auth:sanctum');
-
+Route::get('orders/{order}/image',[OrderController::class, 'showPayment'])->middleware('auth:sanctum');
 Route::post('orders/{order}/deliver',[OrderController::class, 'deliver'])->middleware('auth:sanctum');
 
 Route::post('orders/{order}/reject',[OrderController::class, 'reject'])->middleware('auth:sanctum');

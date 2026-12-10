@@ -22,7 +22,10 @@ class OrderPolicy
     {
         return $user->is_admin;
     }
-    
+     public function showPaymentImage(User $user , Order $order)
+     {
+        return $user->is_admin || $user->id==$order->user_id;;
+     }
      public function reject(User $user): bool
     {
         return $user->is_admin;
