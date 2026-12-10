@@ -6,6 +6,7 @@ use App\Http\Resources\BookResource;
 use App\Models\Book;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -83,7 +84,29 @@ class BookController extends Controller
         return new BookResource($book);
     }
 
-    
+
+    public function getFavorites(Request $request)
+    {
+        return response()->json(
+            BookResource::Collection(Auth::user()->favorites()->get()),
+        );
+    }
+
+    public function addFavorite(Request $request)
+    {
+        if(!Book::find($request->book_id))
+            return response()->json(['message' => 'book is not found !'] , 422);
+        
+        Auth::user()->favorites()->attach($request->book_id);
+
+        return response()->json([
+            'message' => 'book added successfully.'
+        ] , 200);
+    }
+
+
+
+
 
     /**
      * Update the specified resource in storage.

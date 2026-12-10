@@ -28,3 +28,6 @@ Route::post('orders/{order}/payment',[OrderController::class, 'payment'])->middl
 Route::post('orders/{order}/deliver',[OrderController::class, 'deliver'])->middleware('auth:sanctum');
 
 Route::post('orders/{order}/reject',[OrderController::class, 'reject'])->middleware('auth:sanctum');
+
+Route::get('favorites' , [BookController::class , 'getFavorites'])->middleware('auth:sanctum');
+Route::post('favorites' , [BookController::class , 'addFavorite'])->middleware('auth:sanctum');
