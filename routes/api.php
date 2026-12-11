@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ReportsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -30,3 +31,6 @@ Route::post('orders/{order}/reject',[OrderController::class, 'reject'])->middlew
 
 Route::get('favorites' , [BookController::class , 'getFavorites'])->middleware('auth:sanctum');
 Route::post('favorites' , [BookController::class , 'addFavorite'])->middleware('auth:sanctum');
+
+Route::get('reports/orders' , [ReportsController::class , 'OrdersReport'])->middleware('auth:sanctum');
+Route::get('reports/users' , [ReportsController::class , 'TopUsersReport'])->middleware('auth:sanctum');
