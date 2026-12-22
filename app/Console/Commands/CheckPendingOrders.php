@@ -43,7 +43,7 @@ class CheckPendingOrders extends Command
 
         $order->books()->detach();
             $order->delete();
-      }
+      } 
 
         });
         

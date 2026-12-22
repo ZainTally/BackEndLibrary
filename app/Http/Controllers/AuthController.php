@@ -15,7 +15,6 @@ class AuthController extends Controller
             'name' => ['required'  , 'max:20'],
             'phone' => ['required' , Rule::unique('users' , 'phone')],
             'password' => ['required' , 'min:4'],
-            'is_admin' => 'boolean'
             ]
         );
         
@@ -23,7 +22,6 @@ class AuthController extends Controller
 
         $token = $user->createToken($request->name);
         
-
         return response()->json(
           [
              'user' =>  ['name' => $user->name , 'phone' => $user->phone , 'is_admin' => $user->is_admin ],

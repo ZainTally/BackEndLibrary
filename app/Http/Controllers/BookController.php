@@ -22,7 +22,7 @@ class BookController extends Controller
         $books = Book::all();
 
         return response()->json(
-          BookResource::collection($books)
+        BookResource::collection($books)
         );
     }
 
@@ -89,7 +89,7 @@ class BookController extends Controller
         return new BookResource($book);
     }
 
-
+    
     public function getFavorites(Request $request)
     {
         return response()->json(

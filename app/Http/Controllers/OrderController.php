@@ -114,7 +114,7 @@ class OrderController extends Controller
     /**
      * update the specified resource from storage.
      */
-    public function deliver(Request $request, Order $order)
+    public function send(Request $request, Order $order)
     {
         Gate::authorize('deliver', $order); // just for admin
 
@@ -123,14 +123,14 @@ class OrderController extends Controller
         DB::transaction(function () use ($order) // if any thing breaks in the second query the first one is deleted automatically
         {
             $order->update([
-                'order_status' => OrderStatus::DELIVERED,
+                'order_status' => OrderStatus::SENT,
                 'expires_at'=>null,
             ]);
         });
 
         // success deliver
         return response()->json([
-            "message" => "delivered successfuly"
+            "message" => "sent successfuly"
         ], 200);
     }
 
@@ -145,9 +145,8 @@ class OrderController extends Controller
                 ],404);
             }
 
-
             if($order->image_path && Storage::disk('public')->exists($order->image_path)){ //to make sure the image exists
-                Storage::disk('public')->delete($order->image_path);
+                Storage::disk('local')->delete($order->image_path);
             }
             else{
                 return response()->json([
