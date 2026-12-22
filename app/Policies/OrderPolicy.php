@@ -30,7 +30,6 @@ class OrderPolicy
     {
         return $user->is_admin;
     }
-    
     /**
      * Determine whether the user can update the model.
      */
