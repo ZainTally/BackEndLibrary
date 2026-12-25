@@ -3,8 +3,9 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PasswordManagement;
 use App\Http\Controllers\ReportsController;
-use Illuminate\Http\Request;
+
 use Illuminate\Support\Facades\Route;
 
 
@@ -34,3 +35,8 @@ Route::post('favorites' , [BookController::class , 'addFavorite'])->middleware('
 
 Route::get('reports/orders' , [ReportsController::class , 'OrdersReport'])->middleware('auth:sanctum');
 Route::get('reports/users' , [ReportsController::class , 'TopUsersReport'])->middleware('auth:sanctum');
+
+
+Route::post('forgetPassword' , [PasswordManagement::class , 'sendOTPCode']);
+Route::post('forgetPassword/sendCode' , [PasswordManagement::class , 'verifyOTPCode']);
+Route::post('resetPassword' , [PasswordManagement::class , 'resetPassword']);
