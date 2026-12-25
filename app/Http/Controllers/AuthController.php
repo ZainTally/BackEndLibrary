@@ -13,11 +13,13 @@ class AuthController extends Controller
     {
         $fields = $request->validate([
             'name' => ['required'  , 'max:20'],
-            'phone' => ['required' , Rule::unique('users' , 'phone')],
+            'phone' => ['required' , Rule::unique('users' , 'phone') , 'regex:/^09\d{8}\z/'], // starts with 09 and 10 numbers no more
             'password' => ['required' , 'min:4'],
             ]
         );
         
+        
+
         $user = User::create($fields);
 
         $token = $user->createToken($request->name);
@@ -34,7 +36,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $fields = $request->validate([
-            'phone' => ['required' , Rule::exists('users' , 'phone')],
+            'phone' => ['required' , Rule::exists('users' , 'phone') , 'regex:/^09\d{8}\z/'],
             'password' => ['required' , 'min:4'],
             ]
         );
