@@ -20,8 +20,8 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->is_admin)
-            return response()->json([OrderResource::collection(Order::with('books')->get())]);
-        return response()->json([OrderResource::collection($request->user()->orders()->with('books')->get())]);
+            return response()->json(OrderResource::collection(Order::with('books')->get()));
+        return response()->json(OrderResource::collection($request->user()->orders()->with('books')->get()));
     }
 
    public function showPayment(Order $order)
