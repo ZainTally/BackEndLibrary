@@ -111,12 +111,31 @@ class OrderController extends Controller
         ], 200);
     }
 
+    public function paid(Request $request, Order $order)
+     {
+
+     Gate::authorize('paid', $order); // just for admin
+
+     DB::transaction(function () use ($order) // if any thing breaks in the second query the first one is deleted automatically
+        {
+            $order->update([
+                'is_paid' => true,
+            ]);
+        });
+
+        // success deliver
+        return response()->json([
+            "message" => "you made this order paid"
+        ], 200);
+
+    }
+
     /**
      * update the specified resource from storage.
      */
     public function send(Request $request, Order $order)
     {
-        Gate::authorize('deliver', $order); // just for admin
+        Gate::authorize('send', $order); // just for admin
 
         // transaction
 
@@ -131,6 +150,34 @@ class OrderController extends Controller
         // success deliver
         return response()->json([
             "message" => "sent successfuly"
+        ], 200);
+    }
+
+    public function deliver(Request $request, Order $order)
+    {
+        Gate::authorize('deliver', $order); // just for admin
+
+        // transaction
+
+        if($order->order_status != OrderStatus::SENT){ // check if the order sent or not yet pending->sent->delivered
+        return response()->json([
+            "message" => "this order have not sent yet"
+        ],422);
+
+        }
+
+
+        DB::transaction(function () use ($order) // if any thing breaks in the second query the first one is deleted automatically
+        {
+            
+            $order->update([
+                'order_status' => OrderStatus::DELIVERED,
+            ]);
+        });
+
+        // success deliver
+        return response()->json([
+            "message" => "delivered successfuly"
         ], 200);
     }
 
@@ -155,7 +202,6 @@ class OrderController extends Controller
             }
             $order->update([
                 'image_path'=>null,
-                'is_paid'=>false,
                 'expires_at'=>now()->addMinutes(2),
             //   'order_status'=>OrderStatus::PENDING,
             ]);

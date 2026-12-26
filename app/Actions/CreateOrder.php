@@ -76,7 +76,6 @@ class CreateOrder
         {
         $order->update([
             'image_path' => $image_path,
-            'is_paid' => true,
             'expires_at'=>null,
         ]);
         });

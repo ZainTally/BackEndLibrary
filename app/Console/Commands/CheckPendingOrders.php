@@ -27,7 +27,7 @@ class CheckPendingOrders extends Command
         $orders =Order::with('books')
          ->where('order_status',OrderStatus::PENDING)
         ->where(function ($query){
-            $query->where('is_paid',false)
+            $query->where('image_path',null)
             ->where('expires_at','<=',now());
         })
         ->lock()
@@ -43,7 +43,7 @@ class CheckPendingOrders extends Command
 
         $order->books()->detach();
             $order->delete();
-      } 
+         } 
 
         });
         

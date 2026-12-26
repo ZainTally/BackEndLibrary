@@ -8,7 +8,6 @@ use App\Http\Controllers\ReportsController;
 
 use Illuminate\Support\Facades\Route;
 
-
 Route::post('register' , [AuthController::class , 'register']);
 Route::post('login' , [AuthController::class , 'login']);
 Route::post('logout' , [AuthController::class , 'logout'])->middleware('auth:sanctum');
@@ -26,7 +25,11 @@ Route::get('orders/{order}',[OrderController::class, 'show'])->middleware('auth:
 
 Route::post('orders/{order}/payment',[OrderController::class, 'payment'])->middleware('auth:sanctum');
 Route::get('orders/{order}/image',[OrderController::class, 'showPayment'])->middleware('auth:sanctum');
+
+Route::put('orders/{order}/paid',[OrderController::class, 'paid'])->middleware('auth:sanctum');
+
 Route::post('orders/{order}/send',[OrderController::class, 'send'])->middleware('auth:sanctum');
+Route::post('orders/{order}/deliver',[OrderController::class, 'deliver'])->middleware('auth:sanctum');
 
 Route::post('orders/{order}/reject',[OrderController::class, 'reject'])->middleware('auth:sanctum');
 

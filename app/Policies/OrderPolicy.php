@@ -17,8 +17,17 @@ class OrderPolicy
     {
         return $user->id==$order->user_id;
     }   
-     
+    
+     public function send(User $user): bool
+    {
+        return $user->is_admin;
+    }
+
      public function deliver(User $user): bool
+    {
+        return $user->is_admin;
+    }
+      public function paid(User $user): bool
     {
         return $user->is_admin;
     }

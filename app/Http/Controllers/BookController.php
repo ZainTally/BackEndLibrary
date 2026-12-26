@@ -56,7 +56,6 @@ class BookController extends Controller
         Gate::authorize('create',Book::class);
         //safe fun returns an array that can be used in collect fun
 
-
         $newBook = CreateBook::handle($request->safe()->all());
         if(!$newBook)
             {
