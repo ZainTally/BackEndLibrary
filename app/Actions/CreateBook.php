@@ -11,7 +11,20 @@ class CreateBook
     {
 
         $data = collect($attributes)->except('image' , 'category')->toArray();
-        $data['category_id'] = DB::table('categories')->where("name","=",request('category'))->value('id');
+
+        $category_name=$attributes['category'];
+
+      $category_id = DB::table('categories')->where("name",$category_name)->value('id');
+
+      if(!$category_id){
+
+      $category_id =  DB::table('categories')->insertGetId([
+                'name'=>$category_name,
+        ]);
+
+        }
+
+        $data['category_id'] = $category_id;
 
         if(isset($attributes['image']))
             {

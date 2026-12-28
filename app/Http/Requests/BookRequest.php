@@ -30,7 +30,7 @@ class BookRequest extends FormRequest
         'price'=>['required','min:1'],
        // 'imag_path'=>['required'], // we can provide a default imag
        // if the admin did not provide one
-        'category'=>['required' , 'exists:categories,name'],
+        'category'=>['required'],
         'image' => ['image' , 'nullable' , 'max:5120']
         ];
     }

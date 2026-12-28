@@ -24,19 +24,17 @@ class OrderController extends Controller
         return response()->json(OrderResource::collection($request->user()->orders()->with('books')->get()));
     }
 
-   public function showPayment(Order $order)
-     {
-        Gate::authorize('showPaymentImage' , $order);
+    public function showPayment(Order $order)
+    {
+        Gate::authorize('showPaymentImage', $order);
 
-        if(!isset($order->image_path))
-            {
-                return response()->json([
-                    'message' => 'image payment is not set',
-                ]);
-            }
+        if (!isset($order->image_path)) {
+            return response()->json([
+                'message' => 'image payment is not set',
+            ]);
+        }
         return Storage::disk('local')->response($order->image_path);
-
-     }
+    }
 
     /**
      * Store a newly created resource in storage.
@@ -55,12 +53,9 @@ class OrderController extends Controller
         ], 200);
     }
 
-
-
     /**
      * Display the specified resource.
      */
-
 
     public function show(Request $request, int $order_id)
     {
@@ -82,25 +77,22 @@ class OrderController extends Controller
         return response()->json(["order" => OrderResource::make($order)]);
     }
 
- 
-
-
     public function payment(Request $request, int $order_id)
     {
-        $order = Order::with(['user','books'])->findOrFail($order_id);
-        if(!$order){
+        $order = Order::with(['user', 'books'])->findOrFail($order_id);
+        if (!$order) {
             return response()->json([
-                "message"=>"no matched order exists",
-            ],404);
+                "message" => "no matched order exists",
+            ], 404);
         }
-        Gate::authorize('view',$order);
-        
+        Gate::authorize('view', $order);
+
         //validation the image
         $request->validate([
             'image' => ['required', 'image', 'max:3072', 'mimes:jpg,png,jpeg']
         ]);
 
-        CreateOrder::savePaymentImage($request->image , $order);
+        CreateOrder::savePaymentImage($request->image, $order);
 
         // we will proccess the fail state later
         // if the pay was not true and the admin reject the pay
@@ -112,22 +104,28 @@ class OrderController extends Controller
     }
 
     public function paid(Request $request, Order $order)
-     {
+    {
 
-     Gate::authorize('paid', $order); // just for admin
+        Gate::authorize('paid', $order); // just for admin
 
-     DB::transaction(function () use ($order) // if any thing breaks in the second query the first one is deleted automatically
+        $newState = false;
+        if ($request['payment_status'] == "unpaid") {
+            $newState = true;
+        }
+
+
+
+        DB::transaction(function () use ($order,$newState) // if any thing breaks in the second query the first one is deleted automatically
         {
             $order->update([
-                'is_paid' => true,
+                'is_paid' => $newState,
             ]);
         });
 
         // success deliver
         return response()->json([
-            "message" => "you made this order paid"
+            "message" => "you changed the paymentState "
         ], 200);
-
     }
 
     /**
@@ -143,7 +141,7 @@ class OrderController extends Controller
         {
             $order->update([
                 'order_status' => OrderStatus::SENT,
-                'expires_at'=>null,
+                'expires_at' => null,
             ]);
         });
 
@@ -153,23 +151,39 @@ class OrderController extends Controller
         ], 200);
     }
 
+    public function updateStatus(Request $request, Order $order)
+    {
+        Gate::authorize('updateOrderState', $order); // just for admin
+
+        $validated = $request->validate([
+            'status' => 'required'
+        ]);
+        $order->update([
+            'order_status' => $validated['status'],
+        ]);
+
+        return response()->json([
+            'message' => 'order status updated successfuly',
+            'order' => $order
+        ]);
+    }
+
     public function deliver(Request $request, Order $order)
     {
         Gate::authorize('deliver', $order); // just for admin
 
         // transaction
 
-        if($order->order_status != OrderStatus::SENT){ // check if the order sent or not yet pending->sent->delivered
-        return response()->json([
-            "message" => "this order have not sent yet"
-        ],422);
-
+        if ($order->order_status != OrderStatus::SENT) { // check if the order sent or not yet pending->sent->delivered
+            return response()->json([
+                "message" => "this order have not sent yet"
+            ], 422);
         }
 
 
         DB::transaction(function () use ($order) // if any thing breaks in the second query the first one is deleted automatically
         {
-            
+
             $order->update([
                 'order_status' => OrderStatus::DELIVERED,
             ]);
@@ -183,33 +197,31 @@ class OrderController extends Controller
 
     public function reject(Request $request, Order $order)
     {
-            Gate::authorize('reject', $order);
-            // admin can reject only the pinding & paid orders
+        Gate::authorize('reject', $order);
+        // admin can reject only the pinding & paid orders
 
-            if( $order->order_status != OrderStatus::PENDING ){
-                return response()->json([
-                    'message'=>"no matched pending order"
-                ],404);
-            }
-
-            if($order->image_path && Storage::disk('public')->exists($order->image_path)){ //to make sure the image exists
-                Storage::disk('local')->delete($order->image_path);
-            }
-            else{
-                return response()->json([
-                    "message" => "this payment's not paid yet"
-                ],404);
-            }
-            $order->update([
-                'image_path'=>null,
-                'expires_at'=>now()->addMinutes(2),
-            //   'order_status'=>OrderStatus::PENDING,
-            ]);
-
+        if ($order->order_status != OrderStatus::PENDING) {
             return response()->json([
-                "message"=>"the admin rejected this payment successfuly ",
-            ],200);
+                'message' => "no matched pending order"
+            ], 404);
+        }
 
+        if ($order->image_path && Storage::disk('public')->exists($order->image_path)) { //to make sure the image exists
+            Storage::disk('local')->delete($order->image_path);
+        } else {
+            return response()->json([
+                "message" => "this payment's not paid yet"
+            ], 404);
+        }
+        $order->update([
+            'image_path' => null,
+            'expires_at' => now()->addMinutes(2),
+            //   'order_status'=>OrderStatus::PENDING,
+        ]);
+
+        return response()->json([
+            "message" => "the admin rejected this payment successfuly ",
+        ], 200);
     }
 
     public function update(Request $request, Order $order) {}
@@ -221,6 +233,4 @@ class OrderController extends Controller
     {
         //
     }
-
-    
 }

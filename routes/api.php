@@ -30,6 +30,7 @@ Route::put('orders/{order}/paid',[OrderController::class, 'paid'])->middleware('
 
 Route::post('orders/{order}/send',[OrderController::class, 'send'])->middleware('auth:sanctum');
 Route::post('orders/{order}/deliver',[OrderController::class, 'deliver'])->middleware('auth:sanctum');
+Route::post('orders/{order}/updateStatus',[OrderController::class, 'updateStatus'])->middleware('auth:sanctum');
 
 Route::post('orders/{order}/reject',[OrderController::class, 'reject'])->middleware('auth:sanctum');
 
