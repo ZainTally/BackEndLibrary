@@ -56,7 +56,6 @@ class OrderController extends Controller
     /**
      * Display the specified resource.
      */
-
     public function show(Request $request, int $order_id)
     {
         $order = Order::find($order_id);
@@ -109,13 +108,11 @@ class OrderController extends Controller
         Gate::authorize('paid', $order); // just for admin
 
         $newState = false;
-        if ($request['payment_status'] == "unpaid") {
+        if ($request['payment_status'] == "paid") {
             $newState = true;
         }
 
-
-
-        DB::transaction(function () use ($order,$newState) // if any thing breaks in the second query the first one is deleted automatically
+        DB::transaction(function () use ($order, $newState) // if any thing breaks in the second query the first one is deleted automatically
         {
             $order->update([
                 'is_paid' => $newState,
@@ -131,7 +128,64 @@ class OrderController extends Controller
     /**
      * update the specified resource from storage.
      */
-    public function send(Request $request, Order $order)
+    public function updateStatus(Request $request, Order $order)
+    {
+        Gate::authorize('updateOrderState', $order); // just for admin
+
+        $validated = $request->validate([
+            'status' => 'required'
+        ]);
+
+        $allowedTransitions = [
+            OrderStatus::PENDING->value => [
+                OrderStatus::SENT->value,
+            ],
+
+            OrderStatus::SENT->value => [
+                OrderStatus::DELIVERED->value,
+            ],
+
+            OrderStatus::DELIVERED->value => [],
+        ];
+
+        $currentStatus = $order->order_status;
+
+        $newStatus = $validated['status'];
+
+        if (!in_array(
+            $newStatus,
+            $allowedTransitions[$currentStatus] ?? []
+        )) {
+            return response()->json([
+                'message' => 'Invalid order status transition'
+            ], 422);
+        }
+
+        if ($validated['status'] == OrderStatus::SENT->value) {
+            if (!$order->is_paid) {
+                return response()->json([
+                    "message" => "this order not paid yet",
+                ], 422);
+            } else { // decrease quantity
+
+                foreach ($order->books as $book) {
+                    $book->update([
+                        'copies' => $book->copies - 1,
+                    ]);
+                }
+            }
+        }
+        $order->update([
+            'order_status' => $validated['status'],
+        ]);
+
+        return response()->json([
+            'message' => 'order status updated successfuly',
+            'order' => $order
+        ]);
+    }
+    /* 
+  public function send(Request $request, Order $order)
     {
         Gate::authorize('send', $order); // just for admin
 
@@ -149,23 +203,6 @@ class OrderController extends Controller
         return response()->json([
             "message" => "sent successfuly"
         ], 200);
-    }
-
-    public function updateStatus(Request $request, Order $order)
-    {
-        Gate::authorize('updateOrderState', $order); // just for admin
-
-        $validated = $request->validate([
-            'status' => 'required'
-        ]);
-        $order->update([
-            'order_status' => $validated['status'],
-        ]);
-
-        return response()->json([
-            'message' => 'order status updated successfuly',
-            'order' => $order
-        ]);
     }
 
     public function deliver(Request $request, Order $order)
@@ -194,7 +231,7 @@ class OrderController extends Controller
             "message" => "delivered successfuly"
         ], 200);
     }
-
+*/
     public function reject(Request $request, Order $order)
     {
         Gate::authorize('reject', $order);

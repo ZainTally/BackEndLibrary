@@ -15,8 +15,6 @@ class CheckPendingOrders extends Command
 {
    // protected $signature='orders:delete-expired-orders';
 
-   
-
     /**
      * Execute the console command.
      */
@@ -24,7 +22,7 @@ class CheckPendingOrders extends Command
     {
         DB::transaction(function(){
 
-        $orders =Order::with('books')
+        $orders = Order::with('books')
          ->where('order_status',OrderStatus::PENDING)
         ->where(function ($query){
             $query->where('image_path',null)
@@ -39,8 +37,6 @@ class CheckPendingOrders extends Command
 
       foreach($orders as $order){
 
-        $this->resetQuantity($order);
-
         $order->books()->detach();
             $order->delete();
          } 
@@ -49,7 +45,7 @@ class CheckPendingOrders extends Command
         
     }
 
-    protected function resetQuantity(Order $order){
+   /* protected function resetQuantity(Order $order){
 
     foreach($order->books as $book){
         $book->update([
@@ -58,6 +54,6 @@ class CheckPendingOrders extends Command
     }
 
     }
-
+*/
 
 }
