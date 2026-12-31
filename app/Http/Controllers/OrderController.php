@@ -7,6 +7,7 @@ use App\Http\Requests\OrderRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use App\OrderStatus;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -130,10 +131,67 @@ class OrderController extends Controller
      */
     public function updateStatus(Request $request, Order $order)
     {
+        Gate::authorize('updateOrderState', $order);
+
+        $validated = $request->validate([
+            'status' => 'required|in:pending,sent,delivered'
+        ]);
+
+        $allowedTransitions = [
+            OrderStatus::PENDING->value => [
+                OrderStatus::SENT->value,
+            ],
+
+            OrderStatus::SENT->value => [
+                OrderStatus::DELIVERED->value,
+            ],
+
+            OrderStatus::DELIVERED->value => [],
+        ];
+
+        $currentStatus = $order->order_status->value;
+        $newStatus = $validated['status'];
+
+        if (!in_array($newStatus, $allowedTransitions[$currentStatus] ?? [])) {
+            return response()->json([
+                'message' => 'Invalid order status transition'
+            ], 422);
+        }
+
+        if ($newStatus == OrderStatus::SENT->value && !$order->is_paid) {
+            return response()->json([
+                'message' => 'This order is not paid yet'
+            ], 422);
+        }
+
+        DB::transaction(function () use ($order, $newStatus) {
+
+            if ($newStatus == OrderStatus::SENT->value) {
+                foreach ($order->books as $book) {
+                    if ($book->copies < 1) {
+                       throw new Exception(
+                    "The book {$book->name} has not enough copies");
+                    }
+                    $book->decrement('copies');
+                }
+            }
+
+            $order->update([
+                'order_status' => $newStatus,
+            ]);
+        });
+
+        return response()->json([
+            'message' => 'Order status updated successfully',
+            'order' => $order->fresh()
+        ]);
+    }
+    /* public function updateStatus(Request $request, Order $order)
+    {
         Gate::authorize('updateOrderState', $order); // just for admin
 
         $validated = $request->validate([
-            'status' => 'required'
+            'status' => 'required|in:sent,deliver'
         ]);
 
         $allowedTransitions = [
@@ -183,7 +241,7 @@ class OrderController extends Controller
             'message' => 'order status updated successfuly',
             'order' => $order
         ]);
-    }
+    }*/
     /* 
   public function send(Request $request, Order $order)
     {
