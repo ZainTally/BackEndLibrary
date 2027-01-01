@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
+use App\Models\Order;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +60,23 @@ class ReportsController extends Controller
         ->get();
 
         return response()->json($report);
+    }
+
+    public static function globalReport(Request $request)
+    {
+        Gate::authorize('view-reports');
+        $usersNum = User::where('is_admin' , false)->count();
+        $booksNum = Book::count();
+        $ordersNum = Order::count();
+
+        return response()->json(
+            [
+                'books' => $booksNum,
+                'users' => $usersNum,
+                'orders' => $ordersNum
+            ]
+        );
+
     }
 
     private static function calcTime(String $period) : Carbon // used to get the starttime for the report

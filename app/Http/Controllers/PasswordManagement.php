@@ -4,12 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\str;
+use App\Actions\OTPManagement;
 
 class PasswordManagement extends Controller
 {
@@ -20,17 +18,9 @@ class PasswordManagement extends Controller
         ]);
         $phone = $data['phone'];
 
-        // if the user requested too many codes in a short time it will be blocked till the period is passed
-        if(RateLimiter::tooManyAttempts("min:$phone" , 1))
-            {
-                return response()->json([
-                    'message' => 'you have sent too many attemps please try again later',
-                ], 429);
-            }
-        RateLimiter::hit("min:$phone" , 10); // it can be 60 secounds later and we can add a day limit not just a minute limit
 
         $reply = response()->json([
-            'message' => 'if your phone number is exists , the code will be sent'
+            'message' => 'the code will be sent to the provied phone number'
         ]);
 
         if(!User::where('phone' , $phone)->exists())
@@ -38,23 +28,7 @@ class PasswordManagement extends Controller
                 return $reply;
             }
 
-        
-
-        $otp = (string) random_int(100000 , 999999);
-        Cache::put("otp:$phone" , Hash::make($otp) , now()->addMinutes(10)); // store the otp code temporarly
-        $phone = '+963' . substr($phone , 1);
-        $response = Http::withHeaders(['x-api-key' => config('services.textbee.key')])
-        ->post(config('services.textbee.url') . '/gateway/send-sms' , [
-            'recipients' => [$phone],
-            'message' => "Salam Library : {$otp} , DONT share it with any one."
-        ]);
-
-        if($response->failed())
-            {
-                Log::error('textbee failed' , ['status' => $response->status()]);
-            }
-        
-        return $reply;
+        return OTPManagement::sendOTPCode($phone);
     }
 
     public function verifyOTPCode(Request $request)
@@ -64,9 +38,8 @@ class PasswordManagement extends Controller
             'otp' => ['required' , 'digits:6'],
         ]);
         $phone = $fields['phone'];
-        $hashedOTP = Cache::get("otp:$phone");
-
-        if(!$hashedOTP || ! Hash::check($fields['otp'] , $hashedOTP))
+        
+        if(!OTPManagement::verifyOTPCode($phone , $fields['otp']))
             {
                 return response()->json([
                     'message' => 'the verification code is unvalid or extracted',
@@ -74,8 +47,6 @@ class PasswordManagement extends Controller
                 ]
                 );
             }
-
-        Cache::forget("otp:$phone");
 
         $temporaryToken = str::random(64);
         Cache::put("reset:$phone" , Hash::make($temporaryToken) , now()->addMinutes(60));
