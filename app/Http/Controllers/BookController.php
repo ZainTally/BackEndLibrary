@@ -6,7 +6,7 @@ use App\Actions\CreateBook;
 use App\Http\Requests\BookRequest;
 use App\Http\Resources\BookResource;
 use App\Models\Book;
-
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -30,14 +30,14 @@ class BookController extends Controller
     public function searchBooks(Request $request)
     {
         $name = $request->name;
-        $category = $request->category;
+        $categoryID = $request->category;
 
         //this is for classify books only if requested
         //the whereHas asks for relation with category wich is exists in book model and apply this
         //give me all books that has category = 'bla'
-        $books = Book::when($category , function($query , $category)
+        $books = Book::when($categoryID , function($query , $categoryID)
         {
-            $query->whereHas('category' , fn($q) => $q->where('name' , $category));
+            $query->whereHas('category' , fn($q) => $q->where('id' , $categoryID));
         })->when($name , fn($query , $name) => $query->where('name' , 'LIKE' , "%{$name}%"))->get();
 
         //$books = Book::where('name' , 'LIKE' , "{$name}%")->get();
@@ -129,11 +129,10 @@ class BookController extends Controller
 
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Book $book)
+    public function getCategories(Request $request)
     {
-        //
+        return response()->json(
+            Category::all()
+        );
     }
 }

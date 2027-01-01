@@ -9,6 +9,7 @@ use App\Http\Controllers\ReportsController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('register' , [AuthController::class , 'register']);
+Route::post('register/verify' , [AuthController::class , 'verfiyRegisteration']);
 Route::post('login' , [AuthController::class , 'login']);
 Route::post('logout' , [AuthController::class , 'logout'])->middleware('auth:sanctum');
 
@@ -45,6 +46,7 @@ Route::post('favorites' , [BookController::class , 'addFavorite'])->middleware('
 
 Route::get('reports/orders' , [ReportsController::class , 'OrdersReport'])->middleware('auth:sanctum');
 Route::get('reports/users' , [ReportsController::class , 'TopUsersReport'])->middleware('auth:sanctum');
+Route::get('reports/global' , [ReportsController::class, 'globalReport'])->middleware('auth:sanctum');
 
 
 
@@ -52,3 +54,6 @@ Route::get('reports/users' , [ReportsController::class , 'TopUsersReport'])->mid
 Route::post('forgetPassword' , [PasswordManagement::class , 'sendOTPCode']);
 Route::post('forgetPassword/sendCode' , [PasswordManagement::class , 'verifyOTPCode']);
 Route::post('resetPassword' , [PasswordManagement::class , 'resetPassword']);
+
+
+Route::get('categories' , [BookController::class , 'getCategories'])->middleware('auth:sanctum');
